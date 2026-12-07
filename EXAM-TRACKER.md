@@ -5,7 +5,7 @@ ITUE301 Advanced Web Development Frameworks | Practicals 1–10 | 20 marks
 | Task | Marks | Implemented | Tested | Evidenced |
 | --- | ---: | --- | --- | --- |
 | 1. React components, routing, and state | 4 | Implemented with demo session | 5 browser tests passed | [Frontend verification](practical-evidence/task-01-frontend-verification.md) |
-| 2. Express REST API and authentication | 4 | Pending | Pending | Pending |
+| 2. Express REST API and authentication | 4 | Implemented in memory | 6 integration tests and 18 Newman assertions passed | [API verification](practical-evidence/task-02-api-verification.md), Postman screenshot pending |
 | 3. MongoDB, Mongoose, and full-stack CRUD | 4 | Pending | Pending | Pending |
 | 4. Lazy loading and server-side caching | 4 | Pending | Pending | Pending |
 | 5. Background notifications | 4 | Pending | Pending | Pending |
@@ -22,7 +22,7 @@ Update each status as work is completed. Record the command or manual test and l
 
 ## Task 2 — Express REST API and authentication (4 marks)
 
-- [ ] Implement the endpoints below using an in-memory task array. Test and commit that phase before switching to Mongoose.
+- [x] Implement and test the endpoints below using an in-memory task array. Preserve this phase in its own commit before switching to Mongoose.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -33,10 +33,11 @@ Update each status as work is completed. Record the command or manual test and l
 | PUT | /api/v1/tasks/:id | Update a task |
 | DELETE | /api/v1/tasks/:id | Delete a task |
 
-- [ ] Log method, path, and timestamp globally. Place the structured JSON error handler last in the middleware pipeline.
-- [ ] Hash passwords with bcrypt, verify them at login, and issue an expiring JWT. Require a valid Bearer JWT for every task endpoint.
-- [ ] Validate task input before writes. Verify success, bad input, missing and invalid tokens, unknown task IDs, and structured unexpected-error responses.
-- [ ] Test the endpoints in Postman or Thunder Client. Supply an importable Postman collection that captures JWT and task IDs automatically. Save sanitized results.
+- [x] Log method, path, and timestamp globally. Place the structured JSON error handler last in the middleware pipeline.
+- [x] Hash passwords with bcrypt, verify them at login, and issue an expiring JWT. Require a valid Bearer JWT for every task endpoint.
+- [x] Validate task input before writes. Verify success, bad input, missing and invalid tokens, unknown task IDs, and structured unexpected-error responses.
+- [x] Supply an importable Postman collection that captures JWT and IDs automatically. Run it with Newman and save sanitized results.
+- [ ] Run the collection in the Postman desktop app or Thunder Client and capture the graphical evidence.
 
 ## Task 3 — MongoDB, Mongoose, and full-stack CRUD (4 marks)
 

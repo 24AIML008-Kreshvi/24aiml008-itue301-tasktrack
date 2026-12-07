@@ -1,0 +1,19 @@
+{
+  "name": "tasktrack-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=../.env src/server.js",
+    "test": "node --test",
+    "test:collection": "node scripts/run-collection.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "newman": "^6.2.3"
+  }
+}
