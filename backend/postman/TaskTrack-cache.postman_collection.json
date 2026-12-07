@@ -1,0 +1,399 @@
+{
+  "info": {
+    "name": "TaskTrack Cache Demonstration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Register benchmark user",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Cache Demo\",\n  \"email\": \"{{runEmail}}\",\n  \"password\": \"Demo-only-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"runEmail\", `cache-${pm.variables.replaceIn(\"{{$guid}}\")}@example.test`);",
+              "for (const key of [\"token\", \"userId\", \"taskId\"]) pm.collectionVariables.unset(key);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"userId\", pm.response.json().user.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Log in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{runEmail}}\",\n  \"password\": \"Demo-only-password\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create cache demonstration task",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Cache demo\",\n  \"assignedTo\": \"{{userId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"taskId\", pm.response.json().task.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MISS 1 after create",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 and MISS\", () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"X-Cache\")).to.equal(\"MISS\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "HIT 1",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 and HIT\", () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"X-Cache\")).to.equal(\"HIT\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Update the task title",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/tasks/{{taskId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Cache demo updated\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MISS 2 after update — fresh title",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 and MISS\", () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"X-Cache\")).to.equal(\"MISS\"); });",
+              "pm.test(\"Updated title is fresh\", () => pm.expect(pm.response.json().tasks.find(task => task.id === pm.collectionVariables.get(\"taskId\")).title).to.equal(\"Cache demo updated\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "HIT 2",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 and HIT\", () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"X-Cache\")).to.equal(\"HIT\"); });",
+              "pm.test(\"Updated title is fresh\", () => pm.expect(pm.response.json().tasks.find(task => task.id === pm.collectionVariables.get(\"taskId\")).title).to.equal(\"Cache demo updated\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete the task",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/tasks/{{taskId}}",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "MISS 3 after delete",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 and MISS\", () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"X-Cache\")).to.equal(\"MISS\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "HIT 3",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200 and HIT\", () => { pm.response.to.have.status(200); pm.expect(pm.response.headers.get(\"X-Cache\")).to.equal(\"HIT\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject unauthenticated read even when cache is warm",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Cache not accessed\", () => pm.expect(pm.response.headers.has(\"X-Cache\")).to.equal(false));",
+              "for (const key of [\"token\", \"userId\", \"taskId\", \"runEmail\"]) pm.collectionVariables.unset(key);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

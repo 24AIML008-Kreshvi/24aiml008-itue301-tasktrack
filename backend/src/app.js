@@ -1,8 +1,10 @@
-import { randomUUID } from 'node:crypto'
 import bcrypt from 'bcrypt'
 import cors from 'cors'
 import express from 'express'
 import jwt from 'jsonwebtoken'
+import NodeCache from 'node-cache'
+import { createMemoryStore } from './memory-store.js'
+import { createNotifier } from './notifications.js'
 import { HttpError, readTaskFields } from './validation.js'
 
 function publicUser({ id, name, email }) {
@@ -13,11 +15,17 @@ function unauthorized() {
   return new HttpError(401, 'UNAUTHORIZED', 'Valid credentials are required.')
 }
 
-export function createApp({ jwtSecret, clientOrigin = 'http://localhost:5173' }) {
+export function createApp({
+  jwtSecret, clientOrigin = 'http://localhost:5173', store = createMemoryStore(),
+  notificationMode = 'async', notificationDelayMs = 250,
+  logNotification = (event) => console.log(JSON.stringify(event)),
+}) {
   if (!jwtSecret) throw new Error('JWT_SECRET is required.')
   const app = express()
-  const users = new Map()
-  const tasks = []
+  const cache = new NodeCache({ stdTTL: 60, checkperiod: 0 })
+  const notifier = createNotifier({ mode: notificationMode, delayMs: notificationDelayMs, log: logNotification })
+  const listKey = 'task-list'
+  let cacheRevision = 0
   const api = express.Router()
 
   app.use((request, response, next) => {
@@ -36,17 +44,13 @@ export function createApp({ jwtSecret, clientOrigin = 'http://localhost:5173' })
       throw new HttpError(400, 'INVALID_INPUT', 'Provide a name, valid email, and password of at least 8 characters and at most 72 bytes.')
     }
     const passwordHash = await bcrypt.hash(password, 10)
-    if (users.has(normalizedEmail)) {
-      throw new HttpError(409, 'EMAIL_EXISTS', 'That email is already registered.')
-    }
-    const user = { id: randomUUID(), name: name.trim(), email: normalizedEmail, passwordHash }
-    users.set(normalizedEmail, user)
+    const user = await store.createUser({ name: name.trim(), email: normalizedEmail, passwordHash })
     response.status(201).json({ user: publicUser(user) })
   })
 
   api.post('/auth/login', async (request, response) => {
     const { email, password } = request.body ?? {}
-    const user = typeof email === 'string' && users.get(email.trim().toLowerCase())
+    const user = typeof email === 'string' && await store.findUser(email.trim().toLowerCase())
     if (!user || typeof password !== 'string' || Buffer.byteLength(password) > 72 ||
         !(await bcrypt.compare(password, user.passwordHash))) {
       throw unauthorized()
@@ -67,40 +71,51 @@ export function createApp({ jwtSecret, clientOrigin = 'http://localhost:5173' })
     next()
   })
 
-  function checkAssignee(id) {
-    if (![...users.values()].some((user) => user.id === id)) {
+  async function checkAssignee(id) {
+    const user = await store.findAssignee(id)
+    if (!user) {
       throw new HttpError(400, 'INVALID_INPUT', 'assignedTo must reference a registered user.')
     }
+    return user
   }
 
-  function taskIndex(id) {
-    const index = tasks.findIndex((task) => task.id === id)
-    if (index < 0) throw new HttpError(404, 'NOT_FOUND', 'Task not found.')
-    return index
+  function invalidateList() {
+    cacheRevision += 1
+    cache.del(listKey)
   }
 
-  taskRoutes.get('/', (request, response) => response.json({ tasks }))
+  taskRoutes.get('/', async (request, response) => {
+    response.set('Cache-Control', 'no-store')
+    const cached = cache.get(listKey)
+    if (cached !== undefined) return response.set('X-Cache', 'HIT').json({ tasks: cached })
 
-  taskRoutes.post('/', (request, response) => {
+    const revision = cacheRevision
+    const tasks = await store.listTasks()
+    // A read that overlaps a write must not repopulate the invalidated cache.
+    if (revision === cacheRevision) cache.set(listKey, tasks)
+    return response.set('X-Cache', 'MISS').json({ tasks })
+  })
+
+  taskRoutes.post('/', async (request, response) => {
     const fields = readTaskFields(request.body)
-    checkAssignee(fields.assignedTo)
-    const task = {
-      id: randomUUID(), priority: 'medium', status: 'pending', ...fields, createdAt: new Date(),
-    }
-    tasks.push(task)
+    const assignee = await checkAssignee(fields.assignedTo)
+    const task = await store.createTask(fields, assignee)
+    invalidateList()
+    await notifier.afterSave(task, response)
     response.status(201).json({ task })
   })
 
-  taskRoutes.put('/:id', (request, response) => {
-    const index = taskIndex(request.params.id)
+  taskRoutes.put('/:id', async (request, response) => {
     const fields = readTaskFields(request.body, { partial: true })
-    if (fields.assignedTo !== undefined) checkAssignee(fields.assignedTo)
-    tasks[index] = { ...tasks[index], ...fields }
-    response.json({ task: tasks[index] })
+    if (fields.assignedTo !== undefined) await checkAssignee(fields.assignedTo)
+    const task = await store.updateTask(request.params.id, fields, invalidateList)
+    if (!task) throw new HttpError(404, 'NOT_FOUND', 'Task not found.')
+    response.json({ task })
   })
 
-  taskRoutes.delete('/:id', (request, response) => {
-    tasks.splice(taskIndex(request.params.id), 1)
+  taskRoutes.delete('/:id', async (request, response) => {
+    if (!(await store.deleteTask(request.params.id))) throw new HttpError(404, 'NOT_FOUND', 'Task not found.')
+    invalidateList()
     response.sendStatus(204)
   })
 
@@ -111,6 +126,12 @@ export function createApp({ jwtSecret, clientOrigin = 'http://localhost:5173' })
     if (response.headersSent) return next(error)
     if (error instanceof HttpError) {
       return response.status(error.status).json({ error: { code: error.code, message: error.message } })
+    }
+    if (error.code === 11000) {
+      return response.status(409).json({ error: { code: 'EMAIL_EXISTS', message: 'That email is already registered.' } })
+    }
+    if (error.name === 'ValidationError') {
+      return response.status(400).json({ error: { code: 'SCHEMA_VALIDATION', message: 'Task or user schema validation failed.' } })
     }
     if (error.type === 'entity.parse.failed') {
       return response.status(400).json({ error: { code: 'INVALID_JSON', message: 'Request body must be valid JSON.' } })

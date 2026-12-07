@@ -1,0 +1,8 @@
+{
+  "name": "tasktrack",
+  "private": true,
+  "scripts": {
+    "build:performance": "npm --prefix frontend run build:eager && npm --prefix frontend run build:lazy",
+    "measure:performance": "npm run build:performance && npm --prefix frontend run measure:lazy && npm --prefix backend run measure:performance"
+  }
+}

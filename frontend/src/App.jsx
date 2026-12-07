@@ -1,6 +1,7 @@
 import React, { useContext, useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import Tasks, { initialTasks } from './Tasks.jsx'
+import { Activity, Dashboard } from '#route-pages'
 
 import { AuthContext } from './AuthContext.js'
 
@@ -82,8 +83,8 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route element={<ProtectedRoutes />}>
             <Route path="/tasks" element={<Tasks tasks={tasks} setTasks={setTasks} />} />
-            <Route path="/dashboard" element={<h1>Dashboard</h1>} />
-            <Route path="/activity" element={<h1>Activity</h1>} />
+            <Route path="/dashboard" element={<Dashboard tasks={tasks} />} />
+            <Route path="/activity" element={<Activity tasks={tasks} />} />
           </Route>
           <Route path="*" element={<Navigate to="/tasks" replace />} />
         </Routes>

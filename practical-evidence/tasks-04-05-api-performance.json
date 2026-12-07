@@ -1,0 +1,116 @@
+{
+  "measuredAt": "2026-12-07T19:54:56.351Z",
+  "store": "MongoDB",
+  "cache": {
+    "ttlSeconds": 60,
+    "afterExpiry": "MISS",
+    "unauthenticatedStatus": 401,
+    "unauthenticatedCacheHeader": null,
+    "hits": [
+      {
+        "reason": "repeat cold list",
+        "ms": 3.65
+      },
+      {
+        "reason": "repeat after create",
+        "ms": 2.78
+      },
+      {
+        "reason": "repeat after update",
+        "ms": 2.28
+      },
+      {
+        "reason": "repeat after delete",
+        "ms": 1.97
+      }
+    ],
+    "misses": [
+      {
+        "reason": "cold list",
+        "ms": 10.67
+      },
+      {
+        "reason": "after create",
+        "ms": 16.11
+      },
+      {
+        "reason": "after update",
+        "ms": 9.83
+      },
+      {
+        "reason": "after delete",
+        "ms": 3.95
+      }
+    ],
+    "meanHitMs": 2.67,
+    "meanMissMs": 10.14,
+    "improvementPercent": 73.67,
+    "createUpdateDeleteInvalidationVerified": true
+  },
+  "newmanCache": {
+    "requests": 12,
+    "assertions": 15,
+    "failures": 0,
+    "timings": [
+      {
+        "request": "MISS 1 after create",
+        "cache": "MISS",
+        "ms": 36
+      },
+      {
+        "request": "HIT 1",
+        "cache": "HIT",
+        "ms": 5
+      },
+      {
+        "request": "MISS 2 after update — fresh title",
+        "cache": "MISS",
+        "ms": 12
+      },
+      {
+        "request": "HIT 2",
+        "cache": "HIT",
+        "ms": 5
+      },
+      {
+        "request": "MISS 3 after delete",
+        "cache": "MISS",
+        "ms": 11
+      },
+      {
+        "request": "HIT 3",
+        "cache": "HIT",
+        "ms": 4
+      }
+    ]
+  },
+  "notification": {
+    "delayMs": 250,
+    "blocking": {
+      "mode": "blocking",
+      "status": 201,
+      "responseMs": 273.42,
+      "clientReceivedAt": "2026-12-07T19:55:57.824Z",
+      "createdAt": "2026-12-07T19:55:57.556Z",
+      "responseFinishedAt": "2026-12-07T19:55:57.823Z",
+      "notificationCompletedAt": "2026-12-07T19:55:57.822Z",
+      "order": [
+        "notification-completed",
+        "response-finished"
+      ]
+    },
+    "async": {
+      "mode": "async",
+      "status": 201,
+      "responseMs": 12.46,
+      "clientReceivedAt": "2026-12-07T19:54:56.861Z",
+      "createdAt": "2026-12-07T19:54:56.855Z",
+      "responseFinishedAt": "2026-12-07T19:54:56.860Z",
+      "notificationCompletedAt": "2026-12-07T19:54:57.122Z",
+      "order": [
+        "response-finished",
+        "notification-completed"
+      ]
+    }
+  }
+}

@@ -4,8 +4,10 @@ import { readFile } from 'node:fs/promises'
 import newman from 'newman'
 import { createApp } from '../src/app.js'
 
+const collectionFile = process.argv.includes('--cache')
+  ? 'TaskTrack-cache.postman_collection.json' : 'TaskTrack.postman_collection.json'
 const collection = JSON.parse(await readFile(
-  new URL('../postman/TaskTrack.postman_collection.json', import.meta.url), 'utf8',
+  new URL(`../postman/${collectionFile}`, import.meta.url), 'utf8',
 ))
 const server = createApp({ jwtSecret: randomBytes(32).toString('hex') }).listen(0, '127.0.0.1')
 

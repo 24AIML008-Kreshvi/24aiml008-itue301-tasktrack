@@ -6,9 +6,9 @@ ITUE301 Advanced Web Development Frameworks | Practicals 1–10 | 20 marks
 | --- | ---: | --- | --- | --- |
 | 1. React components, routing, and state | 4 | Implemented with demo session | 5 browser tests passed | [Frontend verification](practical-evidence/task-01-frontend-verification.md) |
 | 2. Express REST API and authentication | 4 | Implemented in memory | 6 integration tests and 18 Newman assertions passed | [API verification](practical-evidence/task-02-api-verification.md), Postman screenshot pending |
-| 3. MongoDB, Mongoose, and full-stack CRUD | 4 | Pending | Pending | Pending |
-| 4. Lazy loading and server-side caching | 4 | Pending | Pending | Pending |
-| 5. Background notifications | 4 | Pending | Pending | Pending |
+| 3. MongoDB, Mongoose, and full-stack CRUD | 4 | MongoDB-backed API and models implemented. React integration pending. | MongoDB CRUD and populated assignee verified in the performance run. | [API measurements](practical-evidence/tasks-04-05-api-performance.json). React CRUD and schema-error evidence pending. |
+| 4. Lazy loading and server-side caching | 4 | Implemented | Both production builds, route chunks, Suspense, JWT-before-cache, TTL, and all write invalidations verified | [Performance results](practical-evidence/tasks-04-05-performance.md). DevTools and Postman screenshots pending. |
+| 5. Background notifications | 4 | Implemented | HTTP 201 and event order verified in both modes against MongoDB | [Performance results](practical-evidence/tasks-04-05-performance.md) |
 
 Update each status as work is completed. Record the command or manual test and link the actual evidence before marking verification complete.
 
@@ -41,27 +41,30 @@ Update each status as work is completed. Record the command or manual test and l
 
 ## Task 3 — MongoDB, Mongoose, and full-stack CRUD (4 marks)
 
-- [ ] Check MongoDB availability and connect through MONGO_URI from .env.
-- [ ] Define User with required name, required unique email, and required passwordHash.
-- [ ] Define Task with required title, optional description, required assignedTo referencing User, priority enum low/medium/high (default medium), status enum pending/in_progress/completed (default pending), and createdAt defaulting to the current time.
-- [ ] Replace the in-memory task array with Mongoose CRUD. Populate assignedTo with the user's name and email in task responses. Demonstrate a schema validation failure returned as structured JSON.
+- [x] Check MongoDB availability and connect through MONGO_URI from .env.
+- [x] Define User with required name, required unique email, and required passwordHash.
+- [x] Define Task with required title, optional description, required assignedTo referencing User, priority enum low/medium/high (default medium), status enum pending/in_progress/completed (default pending), and createdAt defaulting to the current time.
+- [x] Use Mongoose CRUD in the running API. Populate assignedTo with the user's name and email in task responses.
+- [ ] Demonstrate a schema validation failure returned as structured JSON.
 - [ ] Fetch tasks on mount with useEffect and fetch or Axios. Verify loading, error, success, and local status filtering without a second fetch.
 - [ ] Verify create, edit, mark complete, and delete in React. Configure CORS as needed, attach the JWT, handle write loading and errors, refresh the list after writes, and confirm persistence across a page refresh.
 
 ## Task 4 — Lazy loading and server-side caching (4 marks)
 
-- [ ] Lazy-load /dashboard and /activity with React.lazy and Suspense fallbacks. Build eager and lazy modes and verify that the deferred chunks download on navigation.
-- [ ] Record initial JavaScript transfer size and page load time in browser DevTools for both builds under equivalent conditions.
-- [ ] Cache GET /api/v1/tasks with node-cache and a 60-second TTL. Authenticate before cache lookup, populate from MongoDB on misses, and identify HIT and MISS responses with a header.
-- [ ] Invalidate after successful create, update, and delete. Verify that the first list request after an update is a miss and contains the new data.
-- [ ] Record at least three hits and three misses in Postman or Thunder Client. Report both averages and percentage improvement from actual measurements.
+- [x] Lazy-load /dashboard and /activity with React.lazy and Suspense fallbacks. Build eager and lazy modes and verify that the deferred chunks download on navigation.
+- [x] Automate initial JS transfer and page-load measurements in Edge for both builds under matched conditions.
+- [ ] Capture the initial-load and on-demand requests in the DevTools Network panel.
+- [x] Cache GET /api/v1/tasks with node-cache and a 60-second TTL. Authenticate before cache lookup, populate from MongoDB on misses, and identify HIT and MISS responses with a header.
+- [x] Invalidate after successful create, update, and delete. Verify that the first list request after an update is a miss and contains the new data.
+- [x] Record at least three hits and three misses with Newman using the importable Postman collection. Report averages and percentage improvement from actual measurements.
+- [ ] Repeat the timing collection in the Postman desktop runner for graphical evidence.
 
 ## Task 5 — Background notifications (4 marks)
 
-- [ ] Emit task-created after a successful database save with the title, assigned user, and creation timestamp.
-- [ ] Schedule notification work asynchronously in the listener and log the title, assigned user, and notification timestamp. Verify HTTP 201 finishes before the asynchronous notification.
-- [ ] Compare equivalent runs with the same simulated delay in the request flow and in the listener. Record actual response duration, response completion timestamp, and notification timestamp for both.
-- [ ] Prepare a viva answer explaining why asynchronous scheduling matters when EventEmitter.emit() invokes listeners synchronously.
+- [x] Emit task-created after a successful database save with the title, assigned user, and creation timestamp.
+- [x] Schedule notification work asynchronously in the listener and log the title, assigned user, and notification timestamp. Verify HTTP 201 finishes before the asynchronous notification.
+- [x] Compare equivalent runs with the same simulated delay in the request flow and in the listener. Record actual response duration, response completion timestamp, and notification timestamp for both.
+- [x] Explain in the performance results why asynchronous scheduling matters when EventEmitter.emit() invokes listeners synchronously.
 
 ## Evidence and submission
 

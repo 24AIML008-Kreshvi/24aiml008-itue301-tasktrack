@@ -1,0 +1,97 @@
+{
+  "measuredAt": "2026-12-07T19:56:13.009Z",
+  "browser": "158.0.4370.61",
+  "runs": 5,
+  "eager": {
+    "samples": [
+      {
+        "initialJsBytes": 84921,
+        "loadMs": 128.8999999994412
+      },
+      {
+        "initialJsBytes": 84921,
+        "loadMs": 170.20000000018626
+      },
+      {
+        "initialJsBytes": 84921,
+        "loadMs": 113.79999999981374
+      },
+      {
+        "initialJsBytes": 84921,
+        "loadMs": 91.90000000037253
+      },
+      {
+        "initialJsBytes": 84921,
+        "loadMs": 110.1000000005588
+      }
+    ],
+    "meanInitialJsBytes": 84921,
+    "meanLoadMs": 122.98,
+    "initial": [
+      {
+        "file": "index-D7lDunDW.js",
+        "status": 200
+      }
+    ],
+    "routes": {
+      "Dashboard": [],
+      "Activity": []
+    },
+    "fallbacks": {}
+  },
+  "lazy": {
+    "samples": [
+      {
+        "initialJsBytes": 85408,
+        "loadMs": 136.20000000018626
+      },
+      {
+        "initialJsBytes": 85408,
+        "loadMs": 100.09999999962747
+      },
+      {
+        "initialJsBytes": 85408,
+        "loadMs": 104.29999999981374
+      },
+      {
+        "initialJsBytes": 85408,
+        "loadMs": 110.20000000018626
+      },
+      {
+        "initialJsBytes": 85408,
+        "loadMs": 116.79999999981374
+      }
+    ],
+    "meanInitialJsBytes": 85408,
+    "meanLoadMs": 113.52,
+    "initial": [
+      {
+        "file": "index-D6FWYgLV.js",
+        "status": 200
+      }
+    ],
+    "routes": {
+      "Dashboard": [
+        {
+          "file": "Dashboard-CtMZBdUI.js",
+          "status": 200
+        }
+      ],
+      "Activity": [
+        {
+          "file": "Activity-DWO0P4zX.js",
+          "status": 200
+        }
+      ]
+    },
+    "fallbacks": {
+      "Dashboard": true,
+      "Activity": true
+    }
+  },
+  "change": {
+    "jsBytesSaved": -487,
+    "jsReductionPercent": -0.57,
+    "loadTimeReductionPercent": 7.69
+  }
+}
