@@ -1,0 +1,83 @@
+# TaskTrack exam tracker
+
+ITUE301 Advanced Web Development Frameworks | Practicals 1–10 | 20 marks
+
+| Task | Marks | Implemented | Tested | Evidenced |
+| --- | ---: | --- | --- | --- |
+| 1. React components, routing, and state | 4 | Pending | Pending | Pending |
+| 2. Express REST API and authentication | 4 | Pending | Pending | Pending |
+| 3. MongoDB, Mongoose, and full-stack CRUD | 4 | Pending | Pending | Pending |
+| 4. Lazy loading and server-side caching | 4 | Pending | Pending | Pending |
+| 5. Background notifications | 4 | Pending | Pending | Pending |
+
+Update each status as work is completed. Record the command or manual test and link the actual evidence before marking verification complete.
+
+## Task 1 — React components, routing, and state (4 marks)
+
+- [ ] Set up React with Vite and React Router. Build reusable NavBar, TaskCard, TaskForm, and StatusFilter components. Pass props to at least two components.
+- [ ] Show title, assignee, priority, and status on each card. Show Completed for completed tasks and Mark Complete for other tasks.
+- [ ] Provide router links for /login, /register, /tasks, /dashboard, and /activity. Verify unauthenticated users are redirected from the last three routes to /login.
+- [ ] Use useState for the controlled form and its visibility. Verify the title or assignee preview updates as the user types. Share user and JWT through AuthContext.
+
+## Task 2 — Express REST API and authentication (4 marks)
+
+- [ ] Implement the endpoints below using an in-memory task array. Test and commit that phase before switching to Mongoose.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | /api/v1/auth/register | Register a user |
+| POST | /api/v1/auth/login | Verify credentials and issue a JWT |
+| GET | /api/v1/tasks | List tasks |
+| POST | /api/v1/tasks | Create a task |
+| PUT | /api/v1/tasks/:id | Update a task |
+| DELETE | /api/v1/tasks/:id | Delete a task |
+
+- [ ] Log method, path, and timestamp globally. Place the structured JSON error handler last in the middleware pipeline.
+- [ ] Hash passwords with bcrypt, verify them at login, and issue an expiring JWT. Require a valid Bearer JWT for every task endpoint.
+- [ ] Validate task input before writes. Verify success, bad input, missing and invalid tokens, unknown task IDs, and structured unexpected-error responses.
+- [ ] Test the endpoints in Postman or Thunder Client. Supply an importable Postman collection that captures JWT and task IDs automatically. Save sanitized results.
+
+## Task 3 — MongoDB, Mongoose, and full-stack CRUD (4 marks)
+
+- [ ] Check MongoDB availability and connect through MONGO_URI from .env.
+- [ ] Define User with required name, required unique email, and required passwordHash.
+- [ ] Define Task with required title, optional description, required assignedTo referencing User, priority enum low/medium/high (default medium), status enum pending/in_progress/completed (default pending), and createdAt defaulting to the current time.
+- [ ] Replace the in-memory task array with Mongoose CRUD. Populate assignedTo with the user's name and email in task responses. Demonstrate a schema validation failure returned as structured JSON.
+- [ ] Fetch tasks on mount with useEffect and fetch or Axios. Verify loading, error, success, and local status filtering without a second fetch.
+- [ ] Verify create, edit, mark complete, and delete in React. Configure CORS as needed, attach the JWT, handle write loading and errors, refresh the list after writes, and confirm persistence across a page refresh.
+
+## Task 4 — Lazy loading and server-side caching (4 marks)
+
+- [ ] Lazy-load /dashboard and /activity with React.lazy and Suspense fallbacks. Build eager and lazy modes and verify that the deferred chunks download on navigation.
+- [ ] Record initial JavaScript transfer size and page load time in browser DevTools for both builds under equivalent conditions.
+- [ ] Cache GET /api/v1/tasks with node-cache and a 60-second TTL. Authenticate before cache lookup, populate from MongoDB on misses, and identify HIT and MISS responses with a header.
+- [ ] Invalidate after successful create, update, and delete. Verify that the first list request after an update is a miss and contains the new data.
+- [ ] Record at least three hits and three misses in Postman or Thunder Client. Report both averages and percentage improvement from actual measurements.
+
+## Task 5 — Background notifications (4 marks)
+
+- [ ] Emit task-created after a successful database save with the title, assigned user, and creation timestamp.
+- [ ] Schedule notification work asynchronously in the listener and log the title, assigned user, and notification timestamp. Verify HTTP 201 finishes before the asynchronous notification.
+- [ ] Compare equivalent runs with the same simulated delay in the request flow and in the listener. Record actual response duration, response completion timestamp, and notification timestamp for both.
+- [ ] Prepare a viva answer explaining why asynchronous scheduling matters when EventEmitter.emit() invokes listeners synchronously.
+
+## Evidence and submission
+
+The paper specifies demonstrations and measurements. Use the following planned screenshot names for the evidence package.
+
+| Task | Planned file in practical-evidence/ | What to show |
+| --- | --- | --- |
+| 2 | task-02-api-auth-validation.png | Postman or Thunder Client showing status and sanitized authentication or validation results |
+| 3 | task-03-crud-after-refresh.png | React task list after a write and page refresh |
+| 3 | task-03-schema-validation.png | Structured response to a Mongoose schema validation failure |
+| 4 | task-04-eager-devtools.png | Eager build Network panel with transfer size and load time |
+| 4 | task-04-lazy-devtools.png | Lazy build Network panel under matching conditions |
+| 4 | task-04-lazy-navigation.png | Deferred chunks fetched after navigating to protected routes |
+| 4 | task-04-cache-invalidation.png | Postman or Thunder Client showing the updated task on the first list request after an update |
+| 5 | task-05-notification-comparison.png | Response completion and notification timestamps for both runs |
+
+- [x] Initialize and push one repository containing frontend/, backend/, README.md, and .env.example. [TaskTrack repository](https://github.com/24AIML008-Kreshvi/24aiml008-itue301-tasktrack)
+- [ ] Add practical-evidence/ and EVIDENCE-CHECKLIST.md. Save actual timing records and sanitized test results. Keep JWTs and credentials out of screenshots and evidence.
+- [ ] Add the short submission report with student details or placeholders, objective, stack, task coverage, API endpoints, test results, persistence, measurements, screenshot references, repository URL, and conclusion.
+- [ ] Verify the production builds, app and API behavior, Git history, repository access, required files, and absence of committed secrets and node_modules.
+- [ ] Prepare the final submission checklist and concise viva questions and answers. Commit and push the final submission when instructed.
