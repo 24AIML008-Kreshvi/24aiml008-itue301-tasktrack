@@ -4,7 +4,7 @@ ITUE301 Advanced Web Development Frameworks | Practicals 1–10 | 20 marks
 
 | Task | Marks | Implemented | Tested | Evidenced |
 | --- | ---: | --- | --- | --- |
-| 1. React components, routing, and state | 4 | Pending | Pending | Pending |
+| 1. React components, routing, and state | 4 | Implemented with demo session | 5 browser tests passed | [Frontend verification](practical-evidence/task-01-frontend-verification.md) |
 | 2. Express REST API and authentication | 4 | Pending | Pending | Pending |
 | 3. MongoDB, Mongoose, and full-stack CRUD | 4 | Pending | Pending | Pending |
 | 4. Lazy loading and server-side caching | 4 | Pending | Pending | Pending |
@@ -14,10 +14,11 @@ Update each status as work is completed. Record the command or manual test and l
 
 ## Task 1 — React components, routing, and state (4 marks)
 
-- [ ] Set up React with Vite and React Router. Build reusable NavBar, TaskCard, TaskForm, and StatusFilter components. Pass props to at least two components.
-- [ ] Show title, assignee, priority, and status on each card. Show Completed for completed tasks and Mark Complete for other tasks.
-- [ ] Provide router links for /login, /register, /tasks, /dashboard, and /activity. Verify unauthenticated users are redirected from the last three routes to /login.
-- [ ] Use useState for the controlled form and its visibility. Verify the title or assignee preview updates as the user types. Share user and JWT through AuthContext.
+- [x] Set up React with Vite and React Router. Build reusable NavBar, TaskCard, TaskForm, and StatusFilter components. Pass props to at least two components.
+- [x] Show title, assignee, priority, and status on each card. Show Completed for completed tasks and Mark Complete for other tasks.
+- [x] Provide router links for /login, /register, /tasks, /dashboard, and /activity. Verify unauthenticated users are redirected from the last three routes to /login.
+- [x] Use useState for the controlled form and its visibility. Verify the title preview updates as the user types. Share the demo user and token through AuthContext.
+- [ ] Connect AuthContext to API registration and JWT login during backend integration.
 
 ## Task 2 — Express REST API and authentication (4 marks)
 
